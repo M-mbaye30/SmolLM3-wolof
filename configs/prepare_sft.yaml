@@ -1,0 +1,56 @@
+# --------------------------------------------------------------------------
+# SFT Dataset Preparation Configuration
+# --------------------------------------------------------------------------
+
+dataset_hf: galsenai/wolof_sft
+split_hf: train
+streaming: false        
+
+input_file: ../data/sft/train.jsonl
+
+output_file: ../smolLM3Wolof/data/train_equilibre.jsonl
+seed: 42
+
+# --------------------------------------------------------------------------
+# Cleaning & Filtering
+# --------------------------------------------------------------------------
+
+# Excluded sources:
+# Code-170k-wolof accounts for 60,000 examples (107 MB, 11% of raw volume).
+# The protocol deprioritizes code capabilities in favor of core Wolof instructions.
+excluded_sources:
+  - michsethowusu/Code-170k-wolof
+
+excluded_tasks: []
+
+filter_refusals: false
+
+# Conversations longer than max_messages would be truncated at max seq_len.
+max_messages: 20
+
+# Assistant responses shorter than 2 chars do not teach meaningful language patterns.
+min_response_chars: 2
+
+# --------------------------------------------------------------------------
+# Task Rebalancing
+# --------------------------------------------------------------------------
+
+total_budget_mb: 120
+
+# Target byte allocations per task:
+# Rare tasks (classification, qa, intent, ner) are kept at 100% ("all").
+# Dominant tasks are capped by byte percentage quotas.
+task_quotas_pct:
+  tool_use: 41          
+  translation: 21       
+  instruction: 21       
+  classification: all  
+  qa: all              
+  intent: all          
+  ner: all             
+
+# Minimum floor allocated per source provider (in MB) to preserve prompt format diversity
+min_source_mb: 2
+
+# Used for step estimation at 65,536 tokens/step
+tokens_per_step: 65536

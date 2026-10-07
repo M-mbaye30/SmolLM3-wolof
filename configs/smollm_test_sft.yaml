@@ -1,0 +1,65 @@
+#configs/sft/smol_sft_v2.yaml
+test_jsonl: "../smolLM3Wolof/data/test.jsonl"
+base_model_id: "/mnt/volume_w2l8nkp/galsenllm/OutputOfSmolLM_Model/runs_sft/smollm3-wolof-sft-v3/model"
+subfolder: null
+tokenizer_subfolder: null
+
+allow_cpu: false
+chat_template_fallback: "chatml"
+
+chat_template_kwargs:
+  enable_thinking: false
+
+system_prompt: null
+target_turn: "first"
+
+batch_size: 16
+max_prompt_len: 2048
+seed: 0
+
+tasks:
+  translation:
+    enabled: true
+    max_examples: null
+    max_new_tokens: 256
+    group_by: ["meta.direction"]
+
+  classification:
+    enabled: true
+    max_examples: null
+    max_new_tokens: 16
+    group_by: ["source"]
+
+  intent:
+    enabled: true
+    max_examples: null
+    max_new_tokens: 128
+    group_by: ["source"]
+
+  ner:
+    enabled: true
+    max_examples: null
+    max_new_tokens: 256
+    group_by: ["source"]
+
+  qa:
+    enabled: true
+    max_examples: null
+    max_new_tokens: 64
+    group_by: ["source"]
+
+  instruction:
+    enabled: true
+    max_examples: null
+    max_new_tokens: 512
+    group_by: ["source"]
+
+  tool_use:
+    enabled: true
+    max_examples: null
+    max_new_tokens: 256
+    group_by: ["source"]
+    tools_meta_key: null
+
+predictions_jsonl: "../metrics/sft/smol_sft_v3_predictions.jsonl"
+output_json: "../metrics/sft/smol_sft_v3.json"

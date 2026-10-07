@@ -1,0 +1,35 @@
+# Python environments and caches
+.venv/
+venv/
+smollm_env/
+__pycache__/
+*.py[cod]
+
+# Local credentials and Gradio certificate
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local datasets and generated outputs
+/data/
+/Evaluation/data/
+/metrics/
+/Evaluation/metrics/
+**/logs/
+**/results/
+/runs/
+/models/
+/tokenizers/
+/eval_humaine_sftSmollm3_resultats.json
+*.parquet
+*.jsonl
+*.bak
+
+# Model checkpoints
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt

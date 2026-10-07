@@ -1,0 +1,32 @@
+# v2 — tokenizer etendu 4000 + LoRA (adaptateur fusionne)
+# Evaluation avec le script officiel du projet (evaluate_clm.py).
+# Chemins relatifs a Evaluation/scripts/, d'ou le script est lance.
+#
+# Le modele est charge depuis le DISQUE LOCAL et non depuis le Hub : cela
+# evite de retelecharger 6 Go par modele et supprime toute question
+# d'authentification sur un depot prive (la VM est partagee, la session HF
+# peut appartenir a un autre membre).
+
+base_model_id: /mnt/volume_w2l8nkp/galsenllm/OutputOfSmolLM_Model/models/wolof-ext4000-lora-v2-merged
+
+# --- corpus partage : identique pour TOUS les modeles du projet ---
+corpus_csv: ../data/corpus_test_clm.csv
+text_column: text
+n_texts: all
+apply_verbalization: true
+
+# --- BPB ---
+# Les textes plus longs que la fenetre sont decoupes, pas tronques.
+bpb_max_len: 1024
+
+# --- BLEU / chrF ---
+# Sous-ensemble tire a graine fixe : les memes exemples pour tous les modeles.
+bleu_n_texts: 100
+bleu_seed: 0
+bleu_prompt_ratio: 0.5
+bleu_length_ratio: 1.3
+bleu_min_new_tokens: 16
+bleu_max_new_tokens: 256
+
+output_json: ../metrics/clm/smol_v2_ext4000_lora.json
+allow_cpu: false

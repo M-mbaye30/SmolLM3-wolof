@@ -1,0 +1,46 @@
+#smollm_train_sft.yaml
+
+run: "smollm3-wolof-sft-v3"
+output_root: "/mnt/volume_w2l8nkp/galsenllm/OutputOfSmolLM_Model"
+seed: 42
+memory_fraction: 0.8
+
+model:
+  checkpoint: "/mnt/volume_w2l8nkp/galsenllm/OutputOfSmolLM_Model/runs/wolof-ext4000-full-v2/model"
+  attention: "sdpa"
+
+data:
+  file: "../smolLM3Wolof/data/train.jsonl"
+  validation_ratio: 0.004   
+  max_validation: 1400
+  stratify_by_task: true
+  eval_per_task: true
+  min_eval_per_task: 8
+
+training:
+  epochs: 3
+  seq_len: 2048
+  micro_bs: 32
+  grad_acc: 1
+  lr: 1.0e-5
+  weight_decay: 0.01
+  scheduler: "cosine"
+  warmup_ratio: 0.05
+  max_grad_norm: 1.0
+  mask_prompt: true
+  packing: false
+  gradient_checkpointing: true 
+  optim: "adamw_torch"
+  micro_bs_eval: 32
+  dataloader_workers: 2
+  preprocessing_workers: 2
+  # Le thread de pin memory a ete tue par manque de RAM machine
+  # (un autre entrainement tournait en parallele sur le serveur).
+  dataloader_pin_memory: false
+  logging_steps: 25
+  eval_steps: 200
+  save_steps: 200
+  save_total_limit: 3
+  patience: 6
+  min_delta: 0.001
+  report_to: "none"

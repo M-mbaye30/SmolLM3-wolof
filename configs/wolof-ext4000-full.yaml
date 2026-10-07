@@ -1,0 +1,45 @@
+
+#run: wolof-ext4000-full
+run: wolof-ext4000-full-v2
+base_id: HuggingFaceTB/SmolLM3-3B-Base
+tokenizer: tokenizers/smollm3_wolof_ext_4000
+model: models/smollm3-wolof-ext4000-init
+output_root: /mnt/volume_w2l8nkp/galsenllm/OutputOfSmolLM_Model
+data_root: /mnt/volume_w2l8nkp/galsenllm/data
+methode: full          
+
+attention: sdpa               # flash-attn incompatible avec cette VM ;
+                              # sdpa est l'implementation native PyTorch,
+                              # plus lente mais aux resultats identiques
+                       
+
+entrainement:
+  max_steps: 4270            # PLAFOND (~3 epochs), pas une cible :
+                             # l'arret anticipe decide de la fin reelle
+  seq_len: 2048              
+  micro_bs: 4
+  grad_acc: 8              
+  lr: 2.0e-5                 # backbone : poids deja entraines, petits pas
+  # --- correctifs pour faire converger le full FT a vocabulaire etendu ---
+  # Les 4 000 embeddings neufs ont besoin d'un LR bien plus eleve que le
+  # backbone. Un LR unique a 2e-5 etait le diagnostic de l'echec precedent
+  # (BPB 0,8926 contre 0,7521 pour le tokenizer par defaut).
+  lr_embeddings: 2.0e-4      # 10x le backbone
+  # Phase A : backbone gele, seuls les embeddings apprennent, avant de
+  # degeler l'ensemble (recette Chinese-LLaMA / Meltemi).
+  # Mettre a 0 pour desactiver.
+  warmup_embeddings_steps: 150
+  # Arret anticipe : on pousse jusqu'a ce que la loss de validation cesse de
+  # s'ameliorer pendant `patience` evaluations consecutives, puis on recharge
+  # le MEILLEUR checkpoint. Mettre patience: 0 pour revenir a un budget fixe.
+  patience: 4
+  seuil_amelioration: 0.001
+  scheduler: cosine
+  warmup_ratio: 0.03
+  logging_steps: 25
+  eval_steps: 100            
+  save_steps: 500           
+  save_total_limit: 3
+  gradient_checkpointing: true
+  optim: adamw_torch
+  seed: 42
